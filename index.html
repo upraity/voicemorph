@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoiceMorph — Transform Your Voice</title>
+<meta name="description" content="VoiceMorph: preset voice effects in your browser and AI reference-voice conversion with a secure backend.">
+<meta name="theme-color" content="#07060f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%237c3aed'/%3E%3Cpath d='M7 16h2M11 11v10M15 7v18M19 12v8M23 14v4M26 16h0' stroke='%2322d3ee' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<a class="skip" href="#workspace">Skip to workspace</a>
+
+<header class="nav">
+  <a class="logo" href="#top" aria-label="VoiceMorph home">
+    <span class="logo-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h2M8 7v10M12 3v18M16 8v8M20 11v2" /></svg></span>VoiceMorph
+  </a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="#modes">Modes</a><a href="#workspace">Studio</a><a href="#privacy">Privacy</a>
+  </nav>
+  <a class="btn btn-small btn-primary" href="#workspace">Open studio</a>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <p class="pill"><span class="pulse"></span> Browser effects · AI voice transfer</p>
+    <h1>Transform Your Voice.<br><span class="grad">Explore New Possibilities.</span></h1>
+    <p class="lead">Pick a <strong>preset</strong> and reshape your voice instantly with real audio processing in your browser — or give VoiceMorph a <strong>reference voice</strong> and let a genuine AI model convert your recording to match it.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary btn-lg" href="#workspace" data-go-mode="preset">Try preset voices</a>
+      <a class="btn btn-ghost btn-lg" href="#workspace" data-go-mode="reference">Reference conversion</a>
+    </div>
+    <div class="bars" aria-hidden="true"></div>
+    <p id="compatNotice" class="notice notice-warn" role="alert" hidden></p>
+  </section>
+
+  <section id="modes" class="modes" aria-labelledby="modesTitle">
+    <h2 id="modesTitle" class="sr">Choose a conversion mode</h2>
+    <div class="mode-grid" role="tablist" aria-label="Conversion mode">
+      <button class="mode-card glass is-active" role="tab" id="tab-preset" aria-selected="true" aria-controls="panel-preset" data-mode="preset">
+        <span class="mode-ic" data-icon="sliders"></span>
+        <span class="mode-title">Preset Voice Changer</span>
+        <span class="mode-desc">10 voice styles with pitch, speed, echo and reverb controls. Runs 100% in your browser — audio never leaves your device.</span>
+        <span class="badge badge-ok">Works locally</span>
+      </button>
+      <button class="mode-card glass" role="tab" id="tab-reference" aria-selected="false" aria-controls="panel-reference" data-mode="reference">
+        <span class="mode-ic" data-icon="wand"></span>
+        <span class="mode-title">Reference Voice Conversion</span>
+        <span class="mode-desc">Upload a reference voice (with permission) and convert your recording with a real AI voice-conversion model.</span>
+        <span class="badge badge-ai">Needs AI backend</span>
+      </button>
+    </div>
+  </section>
+
+  <section id="workspace" class="workspace" aria-label="Voice studio">
+
+    <!-- ═══ MODE A: PRESETS ═══ -->
+    <div id="panel-preset" role="tabpanel" aria-labelledby="tab-preset">
+      <article class="glass step">
+        <header class="step-head"><span class="step-no">1</span><div><h2>Choose a voice</h2><p><strong>Click a voice to hear it</strong> — then keep the one you like.</p></div></header>
+        <div id="presetGrid" class="preset-grid" role="radiogroup" aria-label="Voice presets"></div>
+        <div class="preview-bar">
+          <button id="btnPreview" class="btn btn-ghost btn-small" type="button" disabled></button>
+          <p id="previewInfo" role="status" aria-live="polite">Pick a voice to hear a preview. Until you add your own audio, previews use a built-in demo voice.</p>
+        </div>
+      </article>
+
+      <article class="glass step">
+        <header class="step-head"><span class="step-no">2</span><div><h2>Your voice</h2><p>Record with your microphone or upload an audio file.</p></div></header>
+        <div id="inPreset"></div>
+      </article>
+
+      <article class="glass step">
+        <header class="step-head"><span class="step-no">3</span><div><h2>Fine-tune</h2><p>Every control changes the audio — release a slider to hear the result.</p></div>
+          <div class="head-actions"><button id="btnPreviewTune" class="btn btn-ghost btn-small" type="button" disabled><span data-icon="play"></span>Hear it</button><button id="btnReset" class="btn btn-ghost btn-small" type="button"><span data-icon="reset"></span>Reset</button></div></header>
+        <div class="sliders">
+          <label class="slider"><span class="s-top"><span>Pitch</span><output id="val-pitch">0 st</output></span><input id="sl-pitch" type="range" min="-12" max="12" step="0.5" value="0"><small>Semitones, tempo unchanged</small></label>
+          <label class="slider"><span class="s-top"><span>Speed</span><output id="val-speed">1.00×</output></span><input id="sl-speed" type="range" min="0.5" max="2" step="0.05" value="1"><small>Pitch unchanged</small></label>
+          <label class="slider"><span class="s-top"><span>Echo</span><output id="val-echo">0%</output></span><input id="sl-echo" type="range" min="0" max="100" step="1" value="0"><small>Repeating delay with feedback</small></label>
+          <label class="slider"><span class="s-top"><span>Reverb</span><output id="val-reverb">0%</output></span><input id="sl-reverb" type="range" min="0" max="100" step="1" value="0"><small>Room / hall ambience</small></label>
+          <label class="slider"><span class="s-top"><span>Voice effect intensity</span><output id="val-intensity">70%</output></span><input id="sl-intensity" type="range" min="0" max="100" step="1" value="70"><small>Strength of the preset's character (EQ, distortion, ring-mod, vibrato)</small></label>
+        </div>
+      </article>
+
+      <article class="glass step">
+        <header class="step-head"><span class="step-no">4</span><div><h2>Convert &amp; compare</h2><p id="hintA">Select a preset and add your voice to continue.</p></div></header>
+        <div class="action-row">
+          <button id="btnConvertA" class="btn btn-primary btn-lg" type="button" disabled><span data-icon="bolt"></span>Convert Voice</button>
+          <button id="btnCancelA" class="btn btn-ghost btn-lg" type="button" hidden>Cancel</button>
+        </div>
+        <div id="progressA" class="progress" hidden aria-live="polite"><div class="progress-top"><span id="stageA">Working…</span><span id="pctA">0%</span></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div>
+        <p id="msgA" class="notice" role="status" hidden></p>
+        <div id="resultA" class="result" hidden>
+          <div class="compare">
+            <div><h3>Original</h3><div id="plOrigA"></div></div>
+            <div><h3>Converted <span class="badge badge-ok" id="resultTagA"></span></h3><div id="plOutA"></div></div>
+          </div>
+          <div class="action-row">
+            <button id="btnDownloadA" class="btn btn-primary" type="button"><span data-icon="download"></span>Download WAV</button>
+            <button id="btnRetryA" class="btn btn-ghost" type="button"><span data-icon="reset"></span>Process again</button>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- ═══ MODE B: REFERENCE / AI ═══ -->
+    <div id="panel-reference" role="tabpanel" aria-labelledby="tab-reference" hidden>
+      <p id="aiBanner" class="notice" role="status">Checking AI backend…</p>
+
+      <article class="glass step">
+        <header class="step-head"><span class="step-no">1</span><div><h2>Reference voice</h2><p>The voice you want your recording to sound like (clean speech, 10–60 s works best).</p></div></header>
+        <div id="inRef"></div>
+        <label class="check"><input id="consent" type="checkbox"><span>I own this voice or have <strong>explicit permission</strong> from the speaker to use it. I will not use VoiceMorph to impersonate someone without consent or to deceive others.</span></label>
+      </article>
+
+      <article class="glass step">
+        <header class="step-head"><span class="step-no">2</span><div><h2>Your voice (source)</h2><p>The recording that will be converted.</p></div></header>
+        <div id="inSrc"></div>
+      </article>
+
+      <article class="glass step">
+        <header class="step-head"><span class="step-no">3</span><div><h2>Conversion settings</h2><p>Forwarded to the AI model where it supports them.</p></div></header>
+        <div class="sliders two">
+          <label class="slider"><span class="s-top"><span>Pitch shift</span><output id="val-bpitch">0 st</output></span><input id="sl-bpitch" type="range" min="-12" max="12" step="1" value="0"><small>Useful when the voices differ a lot in range</small></label>
+          <label class="slider"><span class="s-top"><span>Quality</span></span>
+            <select id="selQuality"><option value="fast">Fast</option><option value="balanced" selected>Balanced</option><option value="high">High quality (slower)</option></select><small>Higher quality takes longer</small></label>
+        </div>
+      </article>
+
+      <article class="glass step">
+        <header class="step-head"><span class="step-no">4</span><div><h2>Convert &amp; compare</h2><p id="hintB">Add both audio files and confirm consent to continue.</p></div></header>
+        <div class="action-row">
+          <button id="btnConvertB" class="btn btn-primary btn-lg" type="button" disabled><span data-icon="bolt"></span>Convert Voice</button>
+          <button id="btnCancelB" class="btn btn-ghost btn-lg" type="button" hidden>Cancel</button>
+        </div>
+        <div id="progressB" class="progress" hidden aria-live="polite"><div class="progress-top"><span id="stageB">Working…</span><span id="timeB">0 s</span></div><div class="bar indeterminate" role="progressbar" aria-label="Processing"><i></i></div><small>The AI model reports no percentage, so this bar is intentionally indeterminate.</small></div>
+        <p id="msgB" class="notice" role="status" hidden></p>
+        <div id="resultB" class="result" hidden>
+          <div class="compare">
+            <div><h3>Original</h3><div id="plOrigB"></div></div>
+            <div><h3>AI converted <span class="badge badge-ai">AI</span></h3><div id="plOutB"></div></div>
+          </div>
+          <div class="action-row">
+            <button id="btnDownloadB" class="btn btn-primary" type="button"><span data-icon="download"></span>Download result</button>
+            <button id="btnRetryB" class="btn btn-ghost" type="button"><span data-icon="reset"></span>Convert again</button>
+          </div>
+        </div>
+        <div id="retryB" hidden><button id="btnRetryErrB" class="btn btn-ghost" type="button"><span data-icon="reset"></span>Retry</button></div>
+      </article>
+    </div>
+  </section>
+
+  <section id="privacy" class="privacy glass" aria-labelledby="privacyTitle">
+    <h2 id="privacyTitle">Privacy &amp; responsible use</h2>
+    <ul>
+      <li><strong>Preset mode</strong> is processed entirely in your browser. Nothing is uploaded.</li>
+      <li><strong>Reference mode</strong> sends your two audio files to this app's server, which forwards them to the configured AI service. Uploaded files are deleted when processing ends; the converted file is kept only briefly in temporary storage and deleted right after you download it (or after the timeout).</li>
+      <li>Audio is never made public and is not used for training by VoiceMorph. The AI provider's own retention policy also applies.</li>
+      <li>Only convert voices you own or have permission to use. Impersonation, fraud and deception are not allowed.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="logo small"><span class="logo-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h2M8 7v10M12 3v18M16 8v8M20 11v2" /></svg></span>VoiceMorph</div>
+  <p>Your audio stays private. Use voices responsibly. © <span id="year"></span> VoiceMorph</p>
+</footer>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<script src="audio-engine.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
